@@ -120,6 +120,18 @@ def test_an_unknown_section_is_rejected(as_priya, db):
     assert db["notes"] == []
 
 
+def test_cannot_write_notes_for_a_discharged_patient(as_priya, db):
+    db["patient"] = {**patient(), "status": "discharged"}
+
+    response = as_priya.post(
+        "/api/notes",
+        json={"patient_id": PATIENT_ID, "section": "detail", "body": "Obs stable."},
+    )
+
+    assert response.status_code == 409
+    assert db["notes"] == []
+
+
 def test_cannot_write_notes_for_someone_elses_patient(as_ananya, db):
     db["patient"] = patient(nurse_id=PRIYA["id"])
 

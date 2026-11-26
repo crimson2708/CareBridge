@@ -127,7 +127,7 @@ export default function PatientDetailView() {
       <header className="mb-4">
         <h1 className="screen-title">{patient.full_name}</h1>
         <p className="screen-subtitle">
-          {patient.mrn} · {patient.ward ?? "—"} · Bed {patient.bed ?? "—"}
+          {patient.mrn} · Bed {patient.bed ?? "—"}
         </p>
         <p className="mt-2 text-[0.78rem] text-[var(--text-muted)]">
           {doctor ? `Under ${doctor.full_name}` : "No doctor assigned"}

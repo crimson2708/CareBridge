@@ -9,7 +9,12 @@ import pytest
 from fastapi.testclient import TestClient
 
 import main
-from services.auth import get_current_doctor, get_current_nurse, get_current_staff
+from services.auth import (
+    get_current_admin,
+    get_current_doctor,
+    get_current_nurse,
+    get_current_staff,
+)
 
 PRIYA = {
     "id": "11111111-1111-1111-1111-111111111111",
@@ -46,6 +51,25 @@ OTHER_DOCTOR = {
     "id": "88888888-8888-8888-8888-888888888888",
     "full_name": "Dr. Kavya Iyer",
 }
+
+
+ADMIN = {
+    "id": "77777777-7777-7777-7777-777777777777",
+    "full_name": "Ward Admin",
+    "email": "admin@example.test",
+    "role": "admin",
+    "ward": None,
+    "active": True,
+}
+
+
+@pytest.fixture
+def as_admin():
+    main.app.dependency_overrides[get_current_admin] = lambda: ADMIN
+    main.app.dependency_overrides[get_current_staff] = lambda: ADMIN
+    with TestClient(main.app) as client:
+        yield client
+    main.app.dependency_overrides.clear()
 
 
 @pytest.fixture

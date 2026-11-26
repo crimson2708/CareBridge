@@ -10,3 +10,4 @@ Name: Arnav Sharma
 +  [W3 : Speech-to-text](./w3-speech-to-text.md)
 +  [W4 : Voice notes in the app](./w4-voice-notes.md)
 +  [W5 : Role routing and phone demo](./w5-routing-phone.md)
++  [W6 : Admin screens and deployment](./w6-admin-screens-deploy.md)

@@ -37,10 +37,7 @@ function AppShell() {
       <header className="shift-banner">
         <div className="min-w-0">
           <p className="shift-banner-name">{staff?.full_name ?? "…"}</p>
-          <p className="shift-banner-meta">
-            {staff?.ward ?? "Unassigned ward"}
-            {shift ? " · On shift" : " · No open shift"}
-          </p>
+          <p className="shift-banner-meta">{shift ? "On shift" : "No open shift"}</p>
         </div>
         <button
           type="button"

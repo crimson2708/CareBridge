@@ -40,6 +40,7 @@ export interface Patient {
   bed: string | null;
   status: "admitted" | "discharged";
   admitted_at: string;
+  discharged_at: string | null;
   assigned_nurse_id: string | null;
   assigned_doctor_id: string | null;
 }
@@ -185,6 +186,47 @@ export interface DoctorPatientDetailResponse {
   nurse: StaffRef | null;
   notes: PatientNote[];
   alerts: Alert[];
+}
+
+export interface AdminStaff extends Staff {
+  patient_count: number;
+  /** Nurses only: an open shift, which starts at sign-in and ends with End shift. */
+  on_shift: boolean;
+}
+
+export interface AdmitPatientRequest {
+  mrn: string;
+  full_name: string;
+  ward: string | null;
+  bed: string | null;
+  nurse_id: string;
+  doctor_id: string | null;
+}
+
+export interface CreateStaffRequest {
+  full_name: string;
+  email: string;
+  role: "nurse" | "doctor";
+  ward: string | null;
+  password: string;
+}
+
+export interface AdminPatient extends Patient {
+  nurse?: StaffRef | null;
+  doctor?: StaffRef | null;
+}
+
+export interface AdminMetrics {
+  handoffs_total: number;
+  by_status: Record<HandoffStatus, number>;
+  responded: number;
+  /** null until at least one handoff has been answered. */
+  avg_tta_minutes: number | null;
+  median_tta_minutes: number | null;
+  clean_accept_rate: number | null;
+  open_alerts: number;
+  nurses_on_shift: number;
+  nurses_active: number;
 }
 
 export interface SendHandoffRequest {

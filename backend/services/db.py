@@ -93,7 +93,7 @@ async def close_shift(shift_id: str) -> dict:
 # --------------------------------------------------------------------------
 
 _PATIENT_FIELDS = (
-    "id, mrn, full_name, ward, bed, status, admitted_at, "
+    "id, mrn, full_name, ward, bed, status, admitted_at, discharged_at, "
     "assigned_nurse_id, assigned_doctor_id"
 )
 
@@ -404,3 +404,145 @@ async def list_handoff_events(handoff_id: str) -> list[dict]:
         .order("created_at")
     )
     return result.data
+
+
+# --------------------------------------------------------------------------
+# admin
+# --------------------------------------------------------------------------
+
+async def list_all_staff() -> list[dict]:
+    """Every account, inactive ones included, so they can be reactivated."""
+    result = await _exec(
+        supabase.table("staff")
+        .select("id, full_name, email, role, ward, active")
+        .order("role")
+        .order("full_name")
+    )
+    return result.data
+
+
+async def get_staff_by_email(email: str) -> Optional[dict]:
+    result = await _exec(
+        supabase.table("staff").select("id").eq("email", email).limit(1)
+    )
+    return result.data[0] if result.data else None
+
+
+async def create_auth_user(email: str, password: str) -> str:
+    # confirmed up front: the admin hands the password over in person, and there
+    # is no email step for the new nurse to get stuck on
+    response = await supabase.auth.admin.create_user(
+        {"email": email, "password": password, "email_confirm": True}
+    )
+    return response.user.id
+
+
+async def delete_auth_user(user_id: str) -> None:
+    await supabase.auth.admin.delete_user(user_id)
+
+
+async def insert_staff(row: dict) -> dict:
+    result = await _exec(supabase.table("staff").insert(row))
+    return result.data[0]
+
+
+async def set_staff_active(staff_id: str, active: bool) -> dict:
+    result = await _exec(
+        supabase.table("staff").update({"active": active}).eq("id", staff_id)
+    )
+    return result.data[0] if result.data else {}
+
+
+async def list_patients_by_status(status: str = "admitted") -> list[dict]:
+    query = (
+        supabase.table("patients")
+        .select(
+            f"{_PATIENT_FIELDS}, "
+            "nurse:staff!patients_assigned_nurse_id_fkey(id, full_name), "
+            "doctor:staff!patients_assigned_doctor_id_fkey(id, full_name)"
+        )
+        .eq("status", status)
+    )
+    # the ward roster reads by bed; history reads newest discharge first
+    if status == "discharged":
+        query = query.order("discharged_at", desc=True)
+    else:
+        query = query.order("bed")
+    result = await _exec(query)
+    return result.data
+
+
+async def list_admitted_patients() -> list[dict]:
+    return await list_patients_by_status("admitted")
+
+
+async def get_patient_by_mrn(mrn: str) -> Optional[dict]:
+    result = await _exec(
+        supabase.table("patients").select("id").eq("mrn", mrn).limit(1)
+    )
+    return result.data[0] if result.data else None
+
+
+async def insert_patient(row: dict) -> dict:
+    result = await _exec(supabase.table("patients").insert(row))
+    return result.data[0]
+
+
+async def discharge_patient(patient_id: str) -> dict:
+    result = await _exec(
+        supabase.table("patients")
+        .update({"status": "discharged", "discharged_at": _now()})
+        .eq("id", patient_id)
+        .eq("status", "admitted")  # discharged once
+    )
+    return result.data[0] if result.data else {}
+
+
+async def nurses_on_shift() -> set[str]:
+    result = await _exec(
+        supabase.table("shifts").select("nurse_id").eq("status", "active")
+    )
+    return {row["nurse_id"] for row in result.data}
+
+
+async def update_patient_assignment(patient_id: str, fields: dict) -> dict:
+    result = await _exec(
+        supabase.table("patients").update(fields).eq("id", patient_id)
+    )
+    return result.data[0] if result.data else {}
+
+
+async def has_pending_handoff(patient_id: str) -> bool:
+    result = await _exec(
+        supabase.table("handoffs")
+        .select("id")
+        .eq("patient_id", patient_id)
+        .eq("status", "pending")
+        .limit(1)
+    )
+    return bool(result.data)
+
+
+async def has_pending_handoffs_involving(nurse_id: str) -> bool:
+    result = await _exec(
+        supabase.table("handoffs")
+        .select("id")
+        .eq("status", "pending")
+        .or_(f"from_nurse_id.eq.{nurse_id},to_nurse_id.eq.{nurse_id}")
+        .limit(1)
+    )
+    return bool(result.data)
+
+
+async def list_handoff_timings() -> list[dict]:
+    result = await _exec(
+        supabase.table("handoffs").select("status, sent_at, responded_at")
+    )
+    return result.data
+
+
+async def count_open_alerts() -> int:
+    result = await _exec(
+        supabase.table("alerts").select("id", count="exact").eq("status", "open")
+    )
+    return result.count or 0

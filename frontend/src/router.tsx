@@ -1,11 +1,15 @@
 import { createHashRouter, Navigate } from "react-router-dom";
 
+import AdminShell from "./AdminShell";
 import AppShell from "./App";
 import RequireAuth from "./components/RequireAuth";
 import RequireRole from "./components/RequireRole";
 import Dashboard from "./Dashboard";
 import DoctorShell from "./DoctorShell";
-import { DEFAULT_ROUTE, DOCTOR_PATIENTS_ROUTE } from "./routes";
+import { ADMIN_OVERVIEW_ROUTE, DEFAULT_ROUTE, DOCTOR_PATIENTS_ROUTE } from "./routes";
+import AdminOverviewView from "./views/AdminOverviewView";
+import AdminPatientsView from "./views/AdminPatientsView";
+import AdminStaffView from "./views/AdminStaffView";
 import DoctorAlertsView from "./views/DoctorAlertsView";
 import DoctorPatientDetailView from "./views/DoctorPatientDetailView";
 import DoctorPatientsView from "./views/DoctorPatientsView";
@@ -36,6 +40,23 @@ export const router = createHashRouter([
       { path: "patients/:patientId", element: <DoctorPatientDetailView /> },
       { path: "alerts", element: <DoctorAlertsView /> },
       { path: "*", element: <Navigate to={DOCTOR_PATIENTS_ROUTE} replace /> },
+    ],
+  },
+  {
+    path: "/admin",
+    element: (
+      <RequireAuth>
+        <RequireRole role="admin">
+          <AdminShell />
+        </RequireRole>
+      </RequireAuth>
+    ),
+    children: [
+      { index: true, element: <Navigate to={ADMIN_OVERVIEW_ROUTE} replace /> },
+      { path: "overview", element: <AdminOverviewView /> },
+      { path: "staff", element: <AdminStaffView /> },
+      { path: "patients", element: <AdminPatientsView /> },
+      { path: "*", element: <Navigate to={ADMIN_OVERVIEW_ROUTE} replace /> },
     ],
   },
   {

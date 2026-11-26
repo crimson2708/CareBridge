@@ -38,6 +38,12 @@ async def ensure_assigned_patient(patient_id: str, nurse: dict) -> dict:
             status_code=status.HTTP_403_FORBIDDEN,
             detail="This patient is not under your care.",
         )
+    # the record of a discharged patient is closed: no new notes, alerts or handoffs
+    if patient.get("status") == "discharged":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This patient has been discharged.",
+        )
     return patient
 
 

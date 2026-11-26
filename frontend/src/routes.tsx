@@ -32,9 +32,17 @@ export const PRIMARY_ROUTES: RouteItem[] = [
 export const DOCTOR_PATIENTS_ROUTE = "/doctor/patients";
 export const DOCTOR_ALERTS_ROUTE = "/doctor/alerts";
 
-/** Where a role lands after signing in. Admin has no screen yet. */
-export const homeRouteFor = (role: StaffRole): string | null =>
-  role === "nurse" ? DEFAULT_ROUTE : role === "doctor" ? DOCTOR_PATIENTS_ROUTE : null;
+export const ADMIN_OVERVIEW_ROUTE = "/admin/overview";
+export const ADMIN_STAFF_ROUTE = "/admin/staff";
+export const ADMIN_PATIENTS_ROUTE = "/admin/patients";
+
+/** Where a role lands after signing in. */
+export const homeRouteFor = (role: StaffRole): string =>
+  role === "nurse"
+    ? DEFAULT_ROUTE
+    : role === "doctor"
+      ? DOCTOR_PATIENTS_ROUTE
+      : ADMIN_OVERVIEW_ROUTE;
 
 export const doctorPatientPath = (patientId: string) =>
   `${DOCTOR_PATIENTS_ROUTE}/${patientId}`;

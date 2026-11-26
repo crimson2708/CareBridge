@@ -2,9 +2,14 @@ import axios, { AxiosError } from "axios";
 
 import { supabase } from "../lib/supabase";
 import type {
+  AdminMetrics,
+  AdminPatient,
+  AdminStaff,
+  AdmitPatientRequest,
   Alert,
   CorrectNoteResponse,
   CreateNoteRequest,
+  CreateStaffRequest,
   DoctorAlertsResponse,
   DoctorPatient,
   DoctorPatientDetailResponse,
@@ -245,4 +250,73 @@ export async function acknowledgeAlert(alertId: string): Promise<{ alert: Alert 
     `/api/doctor/alerts/${alertId}/acknowledge`,
   );
   return data;
+}
+
+// ---------------------------------------------------------------- admin
+
+export async function listStaff(): Promise<{ staff: AdminStaff[] }> {
+  const { data } = await api.get<{ staff: AdminStaff[] }>("/api/admin/staff");
+  return data;
+}
+
+export async function createStaff(
+  payload: CreateStaffRequest,
+): Promise<{ staff: AdminStaff }> {
+  const { data } = await api.post<{ staff: AdminStaff }>("/api/admin/staff", payload);
+  return data;
+}
+
+export async function setStaffActive(staffId: string, active: boolean) {
+  const action = active ? "reactivate" : "deactivate";
+  const { data } = await api.post(`/api/admin/staff/${staffId}/${action}`);
+  return data;
+}
+
+export async function listAllPatients(
+  status: "admitted" | "discharged" = "admitted",
+): Promise<{ patients: AdminPatient[] }> {
+  const { data } = await api.get<{ patients: AdminPatient[] }>("/api/admin/patients", {
+    params: { status },
+  });
+  return data;
+}
+
+export async function admitPatient(
+  payload: AdmitPatientRequest,
+): Promise<{ patient: AdminPatient }> {
+  const { data } = await api.post<{ patient: AdminPatient }>("/api/admin/patients", payload);
+  return data;
+}
+
+export async function dischargePatient(patientId: string): Promise<{ patient: AdminPatient }> {
+  const { data } = await api.post<{ patient: AdminPatient }>(
+    `/api/admin/patients/${patientId}/discharge`,
+  );
+  return data;
+}
+
+export async function assignPatient(
+  patientId: string,
+  payload: { nurse_id?: string; doctor_id?: string },
+): Promise<{ patient: AdminPatient; changed: boolean }> {
+  const { data } = await api.patch<{ patient: AdminPatient; changed: boolean }>(
+    `/api/admin/patients/${patientId}`,
+    payload,
+  );
+  return data;
+}
+
+export async function getAdminMetrics(): Promise<AdminMetrics> {
+  const { data } = await api.get<AdminMetrics>("/api/admin/metrics");
+  return data;
+}
+
+/** The patients named in a 409 that blocks an action until they're reassigned. */
+export function blockingPatients(
+  error: unknown,
+): Array<{ id: string; full_name: string; bed: string | null }> {
+  if (!axios.isAxiosError(error)) return [];
+  const detail = (error.response?.data as { detail?: { patients?: unknown } } | undefined)
+    ?.detail;
+  return Array.isArray(detail?.patients) ? detail.patients : [];
 }

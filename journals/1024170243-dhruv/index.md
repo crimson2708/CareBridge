@@ -10,3 +10,4 @@ Name: Dhruv Dwivedi
 +  [W3 : Handoff routes](./w3-handoff-routes.md)
 +  [W4 : Voice and AI routes](./w4-voice-ai-routes.md)
 +  [W5 : Alert and doctor routes](./w5-alert-doctor-routes.md)
++  [W6 : Admin routes](./w6-admin-routes.md)

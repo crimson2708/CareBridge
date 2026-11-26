@@ -18,7 +18,7 @@ import { useAuth } from "./state/AuthContext";
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const { staff, shift, refreshShift } = useAuth();
+  const { staff, shift, signOut } = useAuth();
 
   const [patients, setPatients] = useState<AssignedPatient[]>([]);
   const [inbox, setInbox] = useState<Handoff[]>([]);
@@ -51,14 +51,15 @@ export default function Dashboard() {
     setError(null);
     try {
       await endShift();
-      await refreshShift();
-      await load();
     } catch (err) {
       // the API refuses while patients are still on her name, and says which
       setError(apiErrorMessage(err, "Couldn't end your shift."));
-    } finally {
       setEndingShift(false);
+      return;
     }
+    // asking for the current shift would open a new one straight away, so the
+    // shift ends with her signed out; signing back in starts the next one
+    await signOut();
   }
 
   const firstName = staff?.full_name?.split(" ")[0] ?? "there";
@@ -207,7 +208,8 @@ export default function Dashboard() {
             {endingShift ? "Ending shift…" : "End shift"}
           </button>
           <p className="mt-2 text-center text-[0.72rem] text-[var(--text-muted)]">
-            You'll need to hand off your patients first.
+            Hand off your patients first. Ending your shift signs you out; your next
+            shift starts when you sign back in.
           </p>
         </motion.div>
       )}

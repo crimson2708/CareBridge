@@ -10,3 +10,4 @@ Name: Pratham Nandwani
 +  [W3 : Data layer](./w3-data-layer.md)
 +  [W4 : AI autocorrect](./w4-ai-autocorrect.md)
 +  [W5 : AI handoff summary](./w5-ai-summary.md)
++  [W6 : Discharge history and metrics](./w6-discharge-metrics.md)

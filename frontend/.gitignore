@@ -27,3 +27,5 @@ src-tauri/target
 # Local env (the publishable key is public by design, but keep local overrides out of git)
 .env
 .env.local
+
+.vercel

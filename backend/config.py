@@ -72,3 +72,10 @@ ALLOWED_ORIGINS = [
     ).split(",")
     if origin.strip()
 ]
+
+# Hosted demos: the frontend on Vercel (production and preview URLs) talks to
+# this backend through a tunnel, so those origins are matched by pattern.
+ALLOWED_ORIGIN_REGEX = os.getenv(
+    "ALLOWED_ORIGIN_REGEX",
+    r"https://([a-z0-9-]+\.)*vercel\.app|https://[a-z0-9-]+\.trycloudflare\.com",
+)

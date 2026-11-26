@@ -15,16 +15,10 @@ export default function RequireRole({
 }) {
   const { staff, profileError, signOut } = useAuth();
 
-  const notice = profileError
-    ? profileError
-    : staff && !homeRouteFor(staff.role)
-      ? "The administrator screen isn't available yet."
-      : null;
-
-  if (notice) {
+  if (profileError) {
     return (
       <div className="screen-wrapper flex flex-col items-center justify-center gap-4 text-center">
-        <p className="text-sm text-[var(--text-muted)]">{notice}</p>
+        <p className="text-sm text-[var(--text-muted)]">{profileError}</p>
         <button type="button" className="btn-secondary" onClick={() => void signOut()}>
           Sign out
         </button>
@@ -41,7 +35,7 @@ export default function RequireRole({
   }
 
   if (staff.role !== role) {
-    return <Navigate to={homeRouteFor(staff.role)!} replace />;
+    return <Navigate to={homeRouteFor(staff.role)} replace />;
   }
 
   return <>{children}</>;

@@ -82,7 +82,7 @@ async def get_current_staff(authorization: str = Header(default="")) -> dict:
 
 
 async def get_current_nurse(staff: dict = Depends(get_current_staff)) -> dict:
-    """Nurse-only routes. The admin surface is a later iteration."""
+    """Nurse-only routes."""
     if staff["role"] != "nurse":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -96,5 +96,14 @@ async def get_current_doctor(staff: dict = Depends(get_current_staff)) -> dict:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="This endpoint is for doctors.",
+        )
+    return staff
+
+
+async def get_current_admin(staff: dict = Depends(get_current_staff)) -> dict:
+    if staff["role"] != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This endpoint is for administrators.",
         )
     return staff
